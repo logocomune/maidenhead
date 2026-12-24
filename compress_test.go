@@ -5,7 +5,59 @@ import (
 	"math"
 	"strings"
 	"testing"
+	"testing/quick"
 )
+
+func TestLocatorNonFinite(t *testing.T) {
+	for _, test := range []struct {
+		name     string
+		lat, lng float64
+	}{
+		{"latitude NaN", math.NaN(), 10},
+		{"longitude NaN", 45, math.NaN()},
+		{"both NaN", math.NaN(), math.NaN()},
+		{"infinite latitude", math.Inf(1), 0},
+		{"infinite longitude", 0, math.Inf(-1)},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := Locator(test.lat, test.lng, SubSquarePrecision)
+			if err == nil || got != "" {
+				t.Fatalf("got %q, %v; want empty locator and error", got, err)
+			}
+		})
+	}
+}
+
+func TestLocatorNaNBits(t *testing.T) {
+	rejectsNaN := func(bits uint64) bool {
+		// Set every exponent bit and a nonzero payload, preserving the random sign.
+		value := math.Float64frombits(bits | 0x7ff0000000000001)
+		for precision := FieldPrecision; precision <= SubExtendedSquarePrecision; precision += 2 {
+			latResult, latErr := Locator(value, 0, precision)
+			lngResult, lngErr := Locator(0, value, precision)
+			if latErr == nil || lngErr == nil || latResult != "" || lngResult != "" {
+				return false
+			}
+		}
+		return true
+	}
+	if err := quick.Check(rejectsNaN, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func FuzzLocatorNonFinite(f *testing.F) {
+	f.Fuzz(func(t *testing.T, other float64, precision int) {
+		for _, invalid := range []float64{math.NaN(), math.Inf(1), math.Inf(-1)} {
+			for _, pair := range [][2]float64{{invalid, other}, {other, invalid}} {
+				got, err := Locator(pair[0], pair[1], precision)
+				if err == nil || got != "" {
+					t.Fatalf("Locator(%v, %v, %d) = %q, %v", pair[0], pair[1], precision, got, err)
+				}
+			}
+		}
+	})
+}
 
 func TestLocatorAntimeridian(t *testing.T) {
 	for _, precision := range []int{2, 4, 6, 8, 10} {

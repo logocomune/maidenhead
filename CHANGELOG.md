@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Return an empty locator and an error for NaN coordinates to prevent an index panic.
+
 ## v1.0.3 (2026-12-24)
 
 ### Changed

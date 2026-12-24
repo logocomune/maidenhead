@@ -27,6 +27,7 @@ go get github.com/logocomune/maidenhead
 `Locator(lat, lng float64, precision int) (string, error)` converts latitude and longitude into a Maidenhead locator string with the given precision.
 
 **Validation rules:**
+- Both coordinates must be finite. `NaN` and infinities return an empty locator and an error.
 - `lat` must be in the range `(-90, 90)` — endpoints excluded
 - `lng` must be in the range `[-180, 180]`
 - `+180` and `-180` return the same locator

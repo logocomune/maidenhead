@@ -9,11 +9,11 @@ import (
 
 // Locator returns the Maidenhead locator for the given latitude and longitude and requested precision.
 func Locator(lat, lng float64, precision int) (string, error) {
-	if math.Abs(lat) >= 90 {
+	if math.IsNaN(lat) || math.Abs(lat) >= 90 {
 		return "", errors.New("invalid latitude: allowed values are between -90 and 90")
 	}
 
-	if math.Abs(lng) > 180 {
+	if math.IsNaN(lng) || math.Abs(lng) > 180 {
 		return "", errors.New("invalid longitude: allowed values are between -180 and 180")
 	}
 
