@@ -28,6 +28,15 @@ const (
 	alphabetSize     = 24
 )
 
+// Both axes have the same number of finest cells per subdivision.
+var cellsPerStep = [maxSteps]int{
+	lngFieldWidth / lngSubExtendedSquareWidth,
+	lngSquareWidth / lngSubExtendedSquareWidth,
+	lngSubSquareWidth / lngSubExtendedSquareWidth,
+	lngExtendedSquareWidth / lngSubExtendedSquareWidth,
+	1,
+}
+
 var latDivider = [5]float64{latFieldWidth, latSquareWidth, latSubSquareWidth, latExtendedSquareWidth, latSubExtendedSquareWidth}
 
 var lngDivider = [5]float64{lngFieldWidth, lngSquareWidth, lngSubSquareWidth, lngExtendedSquareWidth, lngSubExtendedSquareWidth}

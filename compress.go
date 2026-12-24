@@ -32,19 +32,17 @@ func Locator(lat, lng float64, precision int) (string, error) {
 	if lng == lngEastwardGreenwich {
 		lng = -lngEastwardGreenwich
 	}
-	lat += latSouthPole
-	lng += lngEastwardGreenwich
-	// Adding the offsets can round valid coordinates up to the exclusive grid limits.
-	lat = min(lat, math.Nextafter(2*latSouthPole, 0))
-	lng = min(lng, math.Nextafter(2*lngEastwardGreenwich, 0))
+	row := gridIndex(lat, 1/latSubExtendedSquareWidth)
+	column := gridIndex(lng, 1/lngSubExtendedSquareWidth)
 
 	var buf strings.Builder
 	buf.Grow(precision)
 
 	steps := precision / 2
 	for step := 0; step < steps; step++ {
-		latIdx := int(math.Trunc(lat / latDivider[step]))
-		lngIdx := int(math.Trunc(lng / lngDivider[step]))
+		width := cellsPerStep[step]
+		latIdx := row / width
+		lngIdx := column / width
 
 		if step%2 == 0 {
 			lngChar := alphabet[lngIdx]
@@ -60,9 +58,20 @@ func Locator(lat, lng float64, precision int) (string, error) {
 			buf.WriteByte(digits[latIdx])
 		}
 
-		lat -= float64(latIdx) * latDivider[step]
-		lng -= float64(lngIdx) * lngDivider[step]
+		row %= width
+		column %= width
 	}
 
 	return buf.String(), nil
+}
+
+func gridIndex(degrees, cellsPerDegree float64) int {
+	// Apply the offset after scaling so small distances from zero survive.
+	index := math.Floor(degrees * cellsPerDegree)
+	// A negative exact-product residual means rounding crossed a cell boundary.
+	if math.FMA(degrees, cellsPerDegree, -index) < 0 {
+		index--
+	}
+	const halfGrid = lngEastwardGreenwich / lngSubExtendedSquareWidth
+	return int(index) + halfGrid
 }

@@ -36,6 +36,11 @@ go get github.com/logocomune/maidenhead
 For example, `Locator(math.Nextafter(90, 0), 0, FieldPrecision)` returns
 `JR`, the field immediately south of the North Pole at longitude zero.
 
+Cell selection uses the supplied `float64` values. At an exact internal
+boundary, the eastern or northern cell includes the boundary. For example,
+`Locator(0, 0.1, 8)` returns `JJ00ba20`, while the next smaller longitude,
+`math.Nextafter(0.1, 0)`, gives `JJ00ba10`.
+
 ### GridCenter
 
 `GridCenter(locator string) (lat, lng float64, err error)` returns the center coordinates of the given Maidenhead locator.
