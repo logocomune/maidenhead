@@ -1,0 +1,4 @@
+go test fuzz v1
+float64(48.858222)
+float64(2.2945)
+int(10)

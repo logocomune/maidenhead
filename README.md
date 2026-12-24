@@ -44,6 +44,16 @@ boundary, the eastern or northern cell includes the boundary. For example,
 `Locator(0, 0.1, 8)` returns `JJ00ba20`, while the next smaller longitude,
 `math.Nextafter(0.1, 0)`, gives `JJ00ba10`.
 
+### UppercaseLocator
+
+`UppercaseLocator(lat, lng float64, precision int) (string, error)` uses
+the same validation and grid as `Locator` and returns uppercase letters
+throughout, following [IARU notation](https://www.iaru-r1.org/wp-content/uploads/2026/12/IARU-VHF-11.01.pdf#page=106).
+
+For example, `UppercaseLocator(48.858222, 2.2945, 10)` returns `JN18DU55IX`.
+`Locator` returns `JN18du55IX` for the same coordinates. Both forms work
+with `GridCenter` and `Square`.
+
 ### GridCenter
 
 `GridCenter(locator string) (lat, lng float64, err error)` returns the center coordinates of the given Maidenhead locator.

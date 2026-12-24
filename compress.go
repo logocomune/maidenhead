@@ -8,6 +8,7 @@ import (
 )
 
 // Locator returns the Maidenhead locator for the given latitude and longitude and requested precision.
+// The fifth and sixth characters are lowercase. Use UppercaseLocator for IARU notation.
 // At either pole, all valid longitudes map to the first longitude column.
 func Locator(lat, lng float64, precision int) (string, error) {
 	if math.IsNaN(lat) || math.Abs(lat) > 90 {
@@ -68,6 +69,16 @@ func Locator(lat, lng float64, precision int) (string, error) {
 	}
 
 	return buf.String(), nil
+}
+
+// UppercaseLocator returns a Maidenhead locator in uppercase IARU notation.
+// It accepts the same coordinates and precisions as Locator.
+func UppercaseLocator(lat, lng float64, precision int) (string, error) {
+	locator, err := Locator(lat, lng, precision)
+	if err != nil {
+		return "", err
+	}
+	return strings.ToUpper(locator), nil
 }
 
 func gridIndex(degrees, cellsPerDegree float64) int {
