@@ -29,13 +29,13 @@ func Locator(lat, lng float64, precision int) (string, error) {
 		return "", errors.New("precision must be less or equal to 10")
 	}
 
+	if lng == lngEastwardGreenwich {
+		lng = -lngEastwardGreenwich
+	}
 	lat += latSouthPole
 	lng += lngEastwardGreenwich
-	// Longitude 180 is the same meridian as -180: wrap it into the first field
-	// instead of writing an invalid 19th field letter ("S")
-	if lng >= 360 {
-		lng -= 360
-	}
+	// Rounding can move a longitude below +180 onto the upper grid boundary.
+	lng = min(lng, math.Nextafter(2*lngEastwardGreenwich, 0))
 
 	var buf strings.Builder
 	buf.Grow(precision)

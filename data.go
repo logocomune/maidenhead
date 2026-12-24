@@ -24,7 +24,8 @@ const (
 	ExtendedSquarePrecision    = 8
 	SubExtendedSquarePrecision = 10
 
-	alphabetSize = 24
+	fieldLetterCount = 18
+	alphabetSize     = 24
 )
 
 var latDivider = [5]float64{latFieldWidth, latSquareWidth, latSubSquareWidth, latExtendedSquareWidth, latSubExtendedSquareWidth}

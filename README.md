@@ -29,6 +29,7 @@ go get github.com/logocomune/maidenhead
 **Validation rules:**
 - `lat` must be in the range `(-90, 90)` — endpoints excluded
 - `lng` must be in the range `[-180, 180]`
+- `+180` and `-180` return the same locator
 - `precision` must be a positive even integer between `2` and `10`
 
 ### GridCenter
@@ -39,6 +40,9 @@ go get github.com/logocomune/maidenhead
 - `locator` must not be empty
 - `locator` length must be even and at most 10 characters
 - Letters are accepted in both upper and lower case
+- The first pair uses letters A–R. Later letter pairs use A–X.
+
+See [locator boundary handling](docs/locator-boundaries.md) for examples.
 
 ### Square
 

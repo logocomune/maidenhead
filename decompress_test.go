@@ -6,6 +6,48 @@ import (
 	"testing"
 )
 
+func TestLocatorFieldLetters(t *testing.T) {
+	for _, test := range []struct {
+		locator string
+		wantErr bool
+	}{
+		{"SJ00aa", true},
+		{"As", true},
+		{"XA", true},
+		{"rr00xx00XX", false},
+	} {
+		t.Run(test.locator, func(t *testing.T) {
+			_, _, centerErr := GridCenter(test.locator)
+			if (centerErr != nil) != test.wantErr {
+				t.Errorf("GridCenter error = %v; want error %t", centerErr, test.wantErr)
+			}
+			_, squareErr := Square(test.locator)
+			if (squareErr != nil) != test.wantErr {
+				t.Errorf("Square error = %v; want error %t", squareErr, test.wantErr)
+			}
+		})
+	}
+}
+
+func FuzzGridCenterField(f *testing.F) {
+	for _, field := range []string{"AA", "rr", "XJ", "A", "ABC", "\xffJ"} {
+		f.Add(field)
+	}
+	f.Fuzz(func(t *testing.T, field string) {
+		validLetter := func(letter byte) bool {
+			return (letter >= 'A' && letter <= 'R') || (letter >= 'a' && letter <= 'r')
+		}
+		wantValid := len(field) == 2 && validLetter(field[0]) && validLetter(field[1])
+		lat, lng, err := GridCenter(field + "00xx00XX")
+		if (err == nil) != wantValid {
+			t.Fatalf("GridCenter field %q: error = %v; want valid %t", field, err, wantValid)
+		}
+		if err == nil && (lat <= -90 || lat >= 90 || lng <= -180 || lng >= 180) {
+			t.Errorf("GridCenter field %q returned out-of-range center (%v, %v)", field, lat, lng)
+		}
+	})
+}
+
 func TestGridCenter(t *testing.T) {
 
 	type args struct {

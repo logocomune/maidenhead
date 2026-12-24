@@ -70,7 +70,11 @@ func subLocatorDecode(lngChar, latChar byte, step int) (float64, float64, error)
 
 		lngIdx := int(lngChar - 'A')
 		latIdx := int(latChar - 'A')
-		if lngIdx < 0 || lngIdx >= alphabetSize || latIdx < 0 || latIdx >= alphabetSize {
+		letterCount := alphabetSize
+		if step == 0 {
+			letterCount = fieldLetterCount
+		}
+		if lngIdx >= letterCount || latIdx >= letterCount {
 			return 0, 0, errors.New("invalid locator format")
 		}
 		lng = float64(lngIdx)

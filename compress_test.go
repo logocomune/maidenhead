@@ -2,8 +2,29 @@ package maidenhead
 
 import (
 	"fmt"
+	"math"
+	"strings"
 	"testing"
 )
+
+func TestLocatorAntimeridian(t *testing.T) {
+	for _, precision := range []int{2, 4, 6, 8, 10} {
+		t.Run(fmt.Sprint(precision), func(t *testing.T) {
+			west, err := Locator(0, -180, precision)
+			if err != nil || !strings.HasPrefix(west, "AJ") {
+				t.Fatalf("Locator at -180 = %q, %v; want prefix AJ", west, err)
+			}
+			east, err := Locator(0, 180, precision)
+			if err != nil || east != west {
+				t.Errorf("Locator at +180 = %q, %v; want %q", east, err, west)
+			}
+			nearEast, err := Locator(0, math.Nextafter(180, 0), precision)
+			if err != nil || !strings.HasPrefix(nearEast, "RJ") {
+				t.Errorf("Locator just below +180 = %q, %v; want prefix RJ", nearEast, err)
+			}
+		})
+	}
+}
 
 func TestLocator(t *testing.T) {
 
