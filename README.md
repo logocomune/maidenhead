@@ -28,11 +28,14 @@ go get github.com/logocomune/maidenhead
 
 **Validation rules:**
 - Both coordinates must be finite. `NaN` and infinities return an empty locator and an error.
-- `lat` must be in the range `(-90, 90)` — endpoints excluded
+- `lat` must be in the range `[-90, 90]` — endpoints included
 - `lng` must be in the range `[-180, 180]`
 - `+180` and `-180` return the same locator
 - `precision` must be a positive even integer between `2` and `10`
 
+At either pole, any valid longitude selects the first longitude column.
+At six characters, the North Pole maps to `AR09ax` and the South Pole to
+`AA00aa`. Longitude still determines the column for points near a pole.
 For example, `Locator(math.Nextafter(90, 0), 0, FieldPrecision)` returns
 `JR`, the field immediately south of the North Pole at longitude zero.
 

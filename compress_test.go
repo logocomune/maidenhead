@@ -59,6 +59,66 @@ func FuzzLocatorNonFinite(f *testing.F) {
 	})
 }
 
+func TestLocatorPoles(t *testing.T) {
+	for _, test := range []struct {
+		lat  float64
+		want string
+	}{
+		{-90, "AA00aa00AA"},
+		{90, "AR09ax09AX"},
+		{math.Nextafter(-90, 0), "JA00aa00AA"},
+	} {
+		for precision := 2; precision <= 10; precision += 2 {
+			got, err := Locator(test.lat, 0, precision)
+			if err != nil || got != test.want[:precision] {
+				t.Errorf("Locator(%v, 0, %d) = %q, %v; want %q", test.lat, precision, got, err, test.want[:precision])
+			}
+		}
+	}
+}
+
+func TestPolarLongitudeIndependence(t *testing.T) {
+	check := func(microdegrees int32) bool {
+		lng := float64(microdegrees%180000001) / 1e6
+		for _, lat := range []float64{-90, 90} {
+			got, err := Locator(lat, lng, SubExtendedSquarePrecision)
+			if err != nil {
+				return false
+			}
+			want, err := Locator(lat, -180, SubExtendedSquarePrecision)
+			if err != nil || got != want {
+				return false
+			}
+		}
+		return true
+	}
+	if err := quick.Check(check, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func FuzzLocatorPoles(f *testing.F) {
+	f.Fuzz(func(t *testing.T, lng float64, precision int) {
+		valid := math.Abs(lng) <= 180 && precision >= 2 && precision <= 10 && precision%2 == 0
+		for _, lat := range []float64{-90, 90} {
+			got, err := Locator(lat, lng, precision)
+			if !valid {
+				if err == nil || got != "" {
+					t.Fatalf("Locator(%v, %v, %d) = %q, %v; expected rejection", lat, lng, precision, got, err)
+				}
+				continue
+			}
+			want := "AA00aa00AA"
+			if lat > 0 {
+				want = "AR09ax09AX"
+			}
+			if err != nil || got != want[:precision] {
+				t.Fatalf("Locator(%v, %v, %d) = %q, %v; want %q", lat, lng, precision, got, err, want[:precision])
+			}
+		}
+	})
+}
+
 func TestLocatorBelowNorthPole(t *testing.T) {
 	lat := math.Nextafter(90, 0)
 	for _, want := range []string{"JR", "JR09", "JR09ax", "JR09ax09", "JR09ax09AX"} {
@@ -140,9 +200,9 @@ func TestLocator(t *testing.T) {
 		wantErr bool
 	}{
 		{
-			name: "Bad latitude 01",
+			name: "Immediately above the North Pole",
 			args: args{
-				lat:      90,
+				lat:      math.Nextafter(90, 180),
 				lng:      0,
 				gridSize: SquarePrecision,
 			},

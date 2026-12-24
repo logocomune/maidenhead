@@ -8,8 +8,9 @@ import (
 )
 
 // Locator returns the Maidenhead locator for the given latitude and longitude and requested precision.
+// At either pole, all valid longitudes map to the first longitude column.
 func Locator(lat, lng float64, precision int) (string, error) {
-	if math.IsNaN(lat) || math.Abs(lat) >= 90 {
+	if math.IsNaN(lat) || math.Abs(lat) > 90 {
 		return "", errors.New("invalid latitude: allowed values are between -90 and 90")
 	}
 
@@ -29,10 +30,14 @@ func Locator(lat, lng float64, precision int) (string, error) {
 		return "", errors.New("precision must be less or equal to 10")
 	}
 
-	if lng == lngEastwardGreenwich {
+	if lng == lngEastwardGreenwich || math.Abs(lat) == 90 {
 		lng = -lngEastwardGreenwich
 	}
 	row := gridIndex(lat, 1/latSubExtendedSquareWidth)
+	if lat == 90 {
+		// The North Pole lies on the upper edge of the final row.
+		row--
+	}
 	column := gridIndex(lng, 1/lngSubExtendedSquareWidth)
 
 	var buf strings.Builder

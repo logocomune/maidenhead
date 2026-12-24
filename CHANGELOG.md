@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Support exact latitudes of +90 and -90 degrees in `Locator`. Both poles use the first longitude column for any valid longitude.
+
 ### Fixed
 
 - Return an empty locator and an error for NaN coordinates to prevent an index panic.
