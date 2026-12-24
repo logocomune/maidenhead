@@ -4,6 +4,7 @@
 
 ### Added
 
+- Add IARU Region 1 VHF Handbook 11.01 reference tests for encoding, grid centers and corners, plus mixed-case and round-trip checks.
 - Add `UppercaseLocator` for uppercase IARU notation alongside the existing mixed-case `Locator`.
 - Support exact latitudes of +90 and -90 degrees in `Locator`. Both poles use the first longitude column for any valid longitude.
 

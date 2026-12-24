@@ -54,6 +54,15 @@ For example, `UppercaseLocator(48.858222, 2.2945, 10)` returns `JN18DU55IX`.
 `Locator` returns `JN18du55IX` for the same coordinates. Both forms work
 with `GridCenter` and `Square`.
 
+#### IARU reference tests
+
+Run `go test -run IARU ./...` to check the six locations at 6 and 10
+characters and the two Paris cells in [section 20.2.7 of the IARU Region 1
+VHF Handbook 11.01](https://www.iaru-r1.org/wp-content/uploads/2026/12/IARU-VHF-11.01.pdf#page=106).
+The tests use `AA00AA00AA` for the South Pole because the printed example
+omits one field letter. For Paris, the tests identify the centroid axes
+by their bounds because the printed longitude and latitude headings are reversed.
+
 ### GridCenter
 
 `GridCenter(locator string) (lat, lng float64, err error)` returns the center coordinates of the given Maidenhead locator.
