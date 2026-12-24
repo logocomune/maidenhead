@@ -33,6 +33,9 @@ go get github.com/logocomune/maidenhead
 - `+180` and `-180` return the same locator
 - `precision` must be a positive even integer between `2` and `10`
 
+For example, `Locator(math.Nextafter(90, 0), 0, FieldPrecision)` returns
+`JR`, the field immediately south of the North Pole at longitude zero.
+
 ### GridCenter
 
 `GridCenter(locator string) (lat, lng float64, err error)` returns the center coordinates of the given Maidenhead locator.

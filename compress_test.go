@@ -59,6 +59,50 @@ func FuzzLocatorNonFinite(f *testing.F) {
 	})
 }
 
+func TestLocatorBelowNorthPole(t *testing.T) {
+	lat := math.Nextafter(90, 0)
+	for _, want := range []string{"JR", "JR09", "JR09ax", "JR09ax09", "JR09ax09AX"} {
+		got, err := Locator(lat, 0, len(want))
+		if err != nil || got != want {
+			t.Errorf("Locator(%v, 0, %d) = %q, %v; want %q", lat, len(want), got, err, want)
+		}
+	}
+}
+
+func TestLocatorNorthernmostRow(t *testing.T) {
+	inLastRow := func(microdegrees int32) bool {
+		lng := float64(microdegrees%180000001) / 1e6
+		got, err := Locator(math.Nextafter(90, 0), lng, SubExtendedSquarePrecision)
+		if err != nil || len(got) != SubExtendedSquarePrecision {
+			return false
+		}
+		return string([]byte{got[1], got[3], got[5], got[7], got[9]}) == "R9x9X"
+	}
+	if err := quick.Check(inLastRow, nil); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func FuzzLocatorBelowNorthPole(f *testing.F) {
+	f.Fuzz(func(t *testing.T, offset uint32, lng float64) {
+		if math.IsNaN(lng) || math.Abs(lng) > 180 {
+			t.Skip()
+		}
+		// Even 2^32 float64 steps below 90 stay within the northernmost 10-character cell.
+		lat := math.Float64frombits(math.Float64bits(90) - 1 - uint64(offset))
+		for precision := FieldPrecision; precision <= SubExtendedSquarePrecision; precision += 2 {
+			got, err := Locator(lat, lng, precision)
+			if err != nil || len(got) != precision {
+				t.Fatalf("Locator(%v, %v, %d) = %q, %v", lat, lng, precision, got, err)
+			}
+			cell, err := Square(got)
+			if err != nil || cell.TopLeft.Lat < lat || cell.BottomLeft.Lat > lat {
+				t.Fatalf("Square(%q) = %+v, %v; want latitude %v", got, cell, err, lat)
+			}
+		}
+	})
+}
+
 func TestLocatorAntimeridian(t *testing.T) {
 	for _, precision := range []int{2, 4, 6, 8, 10} {
 		t.Run(fmt.Sprint(precision), func(t *testing.T) {

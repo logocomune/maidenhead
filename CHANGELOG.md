@@ -5,6 +5,7 @@
 ### Fixed
 
 - Return an empty locator and an error for NaN coordinates to prevent an index panic.
+- Keep latitudes immediately below +90 degrees in the northernmost field (R).
 
 ## v1.0.3 (2026-12-24)
 

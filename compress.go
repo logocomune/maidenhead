@@ -34,7 +34,8 @@ func Locator(lat, lng float64, precision int) (string, error) {
 	}
 	lat += latSouthPole
 	lng += lngEastwardGreenwich
-	// Rounding can move a longitude below +180 onto the upper grid boundary.
+	// Adding the offsets can round valid coordinates up to the exclusive grid limits.
+	lat = min(lat, math.Nextafter(2*latSouthPole, 0))
 	lng = min(lng, math.Nextafter(2*lngEastwardGreenwich, 0))
 
 	var buf strings.Builder
